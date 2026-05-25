@@ -4,39 +4,217 @@ EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/project
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/backgrounds/protos/TexturedBackgroundLight.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/floors/protos/RectangleArena.proto"
 EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/robots/adept/pioneer3/protos/Pioneer3dx.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/factory/pallet/protos/WoodenPalletStack.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/factory/containers/protos/CardboardBox.proto"
+EXTERNPROTO "https://raw.githubusercontent.com/cyberbotics/webots/R2025a/projects/objects/factory/containers/protos/WoodenBox.proto"
 
 WorldInfo {
 }
 Viewpoint {
-  orientation -0.14460868850305397 0.19230470994092996 0.9706220818340997 1.3183110296114815
-  position -0.6811354243907303 -2.5444160850806026 0.9813456728961294
+  orientation -0.331055621210759 0.7585236110650625 0.5612879003876499 1.3218508498874348
+  position -1.4515842342265652 -4.218186410317441 8.527909923915779
 }
 TexturedBackground {
 }
 TexturedBackgroundLight {
 }
 RectangleArena {
+  translation 2.38 0 -0.02
+  floorSize 6 6
+  floorTileSize 15 15
 }
 Pioneer3dx {
-  hidden position_0_0 7.591292654519625e-07
-  hidden position_0_1 8.50907042381176
-  hidden position_0_2 8.50907042263104
-  hidden linearVelocity_0 -2.313171535198047e-06 -2.418597132568923e-09 1.5283157412838415e-06
-  hidden angularVelocity_0 -4.548108454028725e-09 -3.0212753165055318e-05 4.8741946573316446e-09
-  hidden rotation_1 0.5773505613786248 -0.5773501230950837 -0.5773501230950578 2.0943945617165696
-  hidden position_1_0 -9.977233887974657
-  hidden linearVelocity_1 6.661309383857844e-07 -3.5048588422950226e-09 -2.352440302768485e-06
-  hidden angularVelocity_1 -4.54301352659509e-09 -3.0212346686405378e-05 4.761456836316829e-09
-  hidden rotation_2 0.9999999999999999 0 0 2.5891367263845155
-  hidden linearVelocity_2 1.2873613029208396e-06 -3.6435854917762506e-09 -2.5648582113835678e-06
-  hidden angularVelocity_2 -4.5442079954970415e-09 3.432933854399615e-05 4.751990753037961e-09
-  hidden rotation_4 0.306259701226121 -0.30625977261535325 0.9013378651107915 4.608700216935737
-  hidden linearVelocity_4 -5.992865143116606e-07 -2.3913307544523204e-09 3.3612289626487586e-06
-  hidden angularVelocity_4 6.287801766081602e-08 1.9999382376901371 -1.669149886061865e-07
-  hidden rotation_9 0.30625970074391695 -0.3062597721331491 0.9013378654384814 4.608700217297343
-  hidden linearVelocity_9 -5.973396451001323e-07 -2.3913302087451266e-09 3.362700078129435e-06
-  hidden angularVelocity_9 6.28780176912164e-08 1.9999382376685328 -1.6691498688057885e-07
-  translation 0.37023070067707914 -3.4931063195520477e-11 0.09578399592258655
-  rotation -1.737842485151946e-06 -0.9999999999982899 -6.323679366681629e-07 0.04987646592719515
+  translation 1.3553268956407558 -0.8017017938682008 0.07482378165112125
+  rotation 0.0054956600837495345 -0.9526501848914342 0.3040187871605312 0.03648608071638379
   controller "pioneer_controller"
+}
+WoodenPalletStack {
+  translation 1.538 1.66389 9.59002e-09
+  rotation 1.661e-08 9.58979e-09 -1 -1.047195307179586
+}
+CardboardBox {
+  translation 2.21 -1.98 0.3
+}
+CardboardBox {
+  translation 3 -0.68 0.3
+  name "cardboard box(1)"
+}
+WoodenBox {
+  translation 3.76 1.12 0.3
+}
+Solid {
+  translation 4.08 2.31 0.0768608
+  rotation 0.05827641743574992 0.04044093024900365 0.9974810225420077 1.2847982781932382e-15
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 1 0
+      }
+      geometry Box {
+        size 0.2 0.2 0.2
+      }
+    }
+  ]
+  boundingObject Shape {
+    geometry Box {
+      size 0.2 0.2 0.2
+    }
+  }
+  physics Physics {
+  }
+}
+Solid {
+  translation 4.3 -1.19 0.0768608
+  rotation 0.05827641743574992 0.04044093024900365 0.9974810225420077 1.2847982781932382e-15
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 1 0
+      }
+      geometry Box {
+        size 0.2 0.2 0.2
+      }
+    }
+  ]
+  name "solid(1)"
+  boundingObject Shape {
+    geometry Box {
+      size 0.2 0.2 0.2
+    }
+  }
+  physics Physics {
+  }
+}
+Solid {
+  translation 4.6 1.1 0.0768608
+  rotation 0.05827641743574992 0.04044093024900365 0.9974810225420077 1.2847982781932382e-15
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 0 1
+      }
+      geometry Box {
+        size 0.2 0.2 0.2
+      }
+    }
+  ]
+  name "solid(3)"
+  boundingObject Shape {
+    geometry Box {
+      size 0.2 0.2 0.2
+    }
+  }
+  physics Physics {
+  }
+}
+Solid {
+  translation 4.35 -0.01 0.0768608
+  rotation 0.05827641743574992 0.04044093024900365 0.9974810225420077 1.2847982781932382e-15
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 0 1
+      }
+      geometry Box {
+        size 0.2 0.2 0.2
+      }
+    }
+  ]
+  name "solid(4)"
+  boundingObject Shape {
+    geometry Box {
+      size 0.2 0.2 0.2
+    }
+  }
+  physics Physics {
+  }
+}
+Solid {
+  translation 4.69 -1.89 0.0768608
+  rotation 0.05827641743574992 0.04044093024900365 0.9974810225420077 1.2847982781932382e-15
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 0 1
+      }
+      geometry Box {
+        size 0.2 0.2 0.2
+      }
+    }
+  ]
+  name "solid(5)"
+  boundingObject Shape {
+    geometry Box {
+      size 0.2 0.2 0.2
+    }
+  }
+  physics Physics {
+  }
+}
+Solid {
+  translation 4.86 -0.08 0.0768608
+  rotation 0.05827641743574992 0.04044093024900365 0.9974810225420077 1.2847982781932382e-15
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 1 0
+      }
+      geometry Box {
+        size 0.2 0.2 0.2
+      }
+    }
+  ]
+  name "solid(2)"
+  boundingObject Shape {
+    geometry Box {
+      size 0.2 0.2 0.2
+    }
+  }
+  physics Physics {
+  }
+}
+Solid {
+  translation 3.63 -2.34 0.0768608
+  rotation 0.05827641743574992 0.04044093024900365 0.9974810225420077 1.2847982781932382e-15
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 1 0
+      }
+      geometry Box {
+        size 0.2 0.2 0.2
+      }
+    }
+  ]
+  name "solid(6)"
+  boundingObject Shape {
+    geometry Box {
+      size 0.2 0.2 0.2
+    }
+  }
+  physics Physics {
+  }
+}
+Transform {
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 1 0
+      }
+      geometry Plane {
+      }
+    }
+  ]
+}
+Transform {
+  translation 0 -1.57 0
+  children [
+    Shape {
+      appearance PBRAppearance {
+        baseColor 0 0 1
+      }
+      geometry Plane {
+      }
+    }
+  ]
 }
