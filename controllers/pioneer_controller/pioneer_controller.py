@@ -1,89 +1,123 @@
-from controller import Robot, Keyboard
+from controller import Robot
+import torch
+import torch.nn as nn
+from torchvision import transforms
+from PIL import Image
 import os
 
-# --- SETUP FOLDERE AUTOMAT ---
-# Aflam unde este fisierul scriptului curent
-director_curent = os.path.dirname(os.path.abspath(__file__))
-director_dataset = os.path.join(director_curent, "dataset")
+# ==========================================
+# 1. ARHITECTURA REȚELEI (Identică cu train.py)
+# ==========================================
+class ReteaRobot(nn.Module):
+    def __init__(self):
+        super(ReteaRobot, self).__init__()
+        self.ochi = nn.Sequential(
+            nn.Conv2d(3, 16, kernel_size=3, padding=1),
+            nn.ReLU(),
+            nn.MaxPool2d(2),
+            nn.Conv2d(16, 32, kernel_size=3, padding=1),
+            nn.ReLU(),
+            nn.MaxPool2d(2)
+        )
+        self.creier = nn.Sequential(
+            nn.Linear(32 * 16 * 16, 128),
+            nn.ReLU(),
+            nn.Linear(128, 3)
+        )
 
-# Cream folderele automat daca nu exista
-os.makedirs(os.path.join(director_dataset, "verde"), exist_ok=True)
-os.makedirs(os.path.join(director_dataset, "albastru"), exist_ok=True)
-os.makedirs(os.path.join(director_dataset, "obstacol"), exist_ok=True)
-# -----------------------------
+    def forward(self, x):
+        x = self.ochi(x)
+        x = x.view(x.size(0), -1)
+        x = self.creier(x)
+        return x
 
-# 1. Initializare robot si timp
+# ==========================================
+# 2. CONFIGURĂRI ȘI ÎNCĂRCAREA CREIERULUI
+# ==========================================
+model = ReteaRobot()
+
+# Găsim automat fișierul creier_robot.pth în folderul ml_model
+cale_curenta = os.path.dirname(os.path.abspath(__file__))
+cale_creier = os.path.join(cale_curenta, "..", "..", "ml_model", "creier_robot.pth")
+
+print("Încărcăm creierul optimizat din:", cale_creier)
+model.load_state_dict(torch.load(cale_creier))
+model.eval() # Activăm modul de testare
+
+# Clasele în ordine alfabetică (așa cum le citește PyTorch din foldere)
+clase = ["Albastru", "Obstacol", "Verde"]
+
+# ==========================================
+# 3. INIȚIALIZARE WEBOTS
+# ==========================================
 robot = Robot()
 timestep = int(robot.getBasicTimeStep())
 
-# 2. Conectarea Motoarelor
+# Configurare Cameră
+cam = robot.getDevice('camera')
+cam.enable(timestep)
+
+# Configurare Motoare (Viteză constantă înainte pentru test)
 left_motor = robot.getDevice('left wheel')
 right_motor = robot.getDevice('right wheel')
 left_motor.setPosition(float('inf'))
 right_motor.setPosition(float('inf'))
-left_motor.setVelocity(0.0)
-right_motor.setVelocity(0.0)
+left_motor.setVelocity(1.5)
+right_motor.setVelocity(1.5)
 
-# 3. Conectarea Camerei si a Tastaturii
-cam = robot.getDevice('camera')
-cam.enable(timestep)
+# Transformările pentru imagine (la fel ca la antrenament)
+transformari = transforms.Compose([
+    transforms.Resize((64, 64)),
+    transforms.ToTensor()
+])
 
-keyboard = Keyboard()
-keyboard.enable(timestep)
+print("--- Robotul a deschis ochii! AI-ul procesează imaginea corectă... ---")
 
-# 4. Contoare
-contor_verde = 0
-contor_albastru = 0
-contor_obstacol = 0
+# ==========================================
+# 4. BUCLA PRINCIPALĂ (VEDERE LIVE CORECTATĂ)
+# ==========================================
+timer = 0.0
 
-print("--- Modul FOTO Activat ---")
-print("Folderele au fost create automat in folderul controllerului!")
-
-# 5. Bucla principala
 while robot.step(timestep) != -1:
-    key = keyboard.getKey()
+    imagine_raw = cam.getImage()
     
-    # --- LOGICA DE CONDUS ---
-    v_stanga = 0.0
-    v_dreapta = 0.0
-    
-    if key == Keyboard.UP:
-        v_stanga = 3.0
-        v_dreapta = 3.0
-    elif key == Keyboard.DOWN:
-        v_stanga = -3.0
-        v_dreapta = -3.0
-    elif key == Keyboard.LEFT:
-        v_stanga = -2.0
-        v_dreapta = 2.0
-    elif key == Keyboard.RIGHT:
-        v_stanga = 2.0
-        v_dreapta = -2.0
-
-    left_motor.setVelocity(v_stanga)
-    right_motor.setVelocity(v_dreapta)
-    
-    # --- LOGICA DE FOTOGRAFIERE ---
-    if key == ord('V') or key == ord('v'):
-        contor_verde += 1
-        cale = os.path.join(director_dataset, "verde", f"img_{contor_verde}.jpg")
-        if cam.saveImage(cale, 100) != -1:
-            print(f"[OK] Poză VERDE salvată la: {cale}")
-        else:
-            print("[EROARE] Nu s-a putut salva!")
+    # Procesăm imaginea o dată la 0.5 secunde pentru a nu bloca consola
+    if imagine_raw and timer > 0.5: 
+        # SOLUȚIA PENTRU BUG-UL DE CULOARE:
+        # Webots trimite BGRA. Îl citim brut, separăm canalele și le unim în RGB standard.
+        imagine_bgra = Image.frombytes("RGBA", (cam.getWidth(), cam.getHeight()), imagine_raw)
+        b, g, r, a = imagine_bgra.split()
+        imagine_pil = Image.merge("RGB", (r, g, b))
+        
+        # Transformăm imaginea în Tensor-ul acceptat de PyTorch
+        tensor_imagine = transformari(imagine_pil).unsqueeze(0)
+        
+        # Trimitem imaginea prin rețea fără să calculăm gradienți
+        with torch.no_grad():
+            predictie = model(tensor_imagine)
+            # Softmax transformă scorurile brute în probabilități (0 la 1)
+            probabilitati = torch.nn.functional.softmax(predictie[0], dim=0)
+            scor_maxim, index_castigator = torch.max(probabilitati, dim=0)
             
-    elif key == ord('A') or key == ord('a'):
-        contor_albastru += 1
-        cale = os.path.join(director_dataset, "albastru", f"img_{contor_albastru}.jpg")
-        if cam.saveImage(cale, 100) != -1:
-            print(f"[OK] Poză ALBASTRĂ salvată la: {cale}")
+        procentaj = scor_maxim.item() * 100
+        rezultat = clase[index_castigator]
+        
+        # Extragem procente individuale pentru depanare live
+        p_albastru = probabilitati[0].item() * 100
+        p_obstacol = probabilitati[1].item() * 100
+        p_verde = probabilitati[2].item() * 100
+        
+        # Logica de decizie
+        if procentaj < 60.0:
+            print(f"[?] CONFUZ | A:{p_albastru:.1f}% | V:{p_verde:.1f}% | O:{p_obstacol:.1f}% -> Presupun Obstacol")
         else:
-            print("[EROARE] Nu s-a putut salva!")
-            
-    elif key == ord('O') or key == ord('o'):
-        contor_obstacol += 1
-        cale = os.path.join(director_dataset, "obstacol", f"img_{contor_obstacol}.jpg")
-        if cam.saveImage(cale, 100) != -1:
-            print(f"[OK] Poză OBSTACOL salvată la: {cale}")
-        else:
-            print("[EROARE] Nu s-a putut salva!")
+            if rezultat == "Obstacol":
+                 print(f"[_] LIBER / OBSTACOL ({procentaj:.1f}%)")
+            elif rezultat == "Verde":
+                 print(f"[!] ȚINTĂ GĂSITĂ: Cutie VERDE ({procentaj:.1f}%) | A:{p_albastru:.1f}% | O:{p_obstacol:.1f}%")
+            elif rezultat == "Albastru":
+                 print(f"[!] ȚINTĂ GĂSITĂ: Cutie ALBASTRĂ ({procentaj:.1f}%) | V:{p_verde:.1f}% | O:{p_obstacol:.1f}%")
+                 
+        timer = 0.0 # Resetăm temporizatorul
+        
+    timer += (timestep / 1000.0)
